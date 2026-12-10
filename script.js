@@ -40,9 +40,8 @@ const build = [
 /* ---------- 3. PAYMENT STRUCTURE ---------- */
 /* [when, share of total] — shares must add to 1. */
 const payments = [
-  ["On acceptance",          0.5],
-  ["At development review",  0.3],
-  ["On launch",              0.2],
+  ["On acceptance", 0.5],
+  ["On launch",     0.5],
 ];
 
 /* ---------- 4. MANAGED SERVICES ---------- */
@@ -82,7 +81,6 @@ const fills = {
   "total":            money(total),
   "pay-1":            money(pay[0].fee),
   "pay-2":            money(pay[1].fee),
-  "pay-3":            money(pay[2].fee),
   "retainer":         money(retainer),
   "scope-products":   String(scope.products),
   "scope-portfolios": String(scope.portfolios),
@@ -131,7 +129,6 @@ function buildChrome(){
     const num = p.querySelector(".page-num");
     if (num) num.textContent = pad(i + 1) + " / " + pad(count_);
     const tag = p.querySelector(".page-tag");
-    if (tag) tag.innerHTML = "PROPOSAL<i></i>" + proposalData.docRef;
   });
 
   const nav = document.querySelector(".sidenav");
