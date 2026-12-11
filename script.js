@@ -18,7 +18,6 @@ const proposalData = {
   validUntil:   "25 December 2026",
   startDate:    "11 December 2026",
   launchWindow: "29–31 December 2026",
-  offerDate:    "11 December 2026",   // pay the deposit on this day for the reduced price
   companyName:  "Daybreak",
   email:        "contact@daybreaktechinnovations.com",
   website:      "daybreaktech.agency",
@@ -28,8 +27,7 @@ const proposalData = {
 /* ---------- 2. THE BUILD — once-off ---------- */
 /* Sales proposal: items are listed without individual prices; only the
    total is shown. */
-const total      = 30000;   // standard price
-const todayPrice = 25000;   // price if the deposit is paid on proposalData.offerDate
+const total = 25000;
 const build = [
   "Premium custom website",
   "Dry Hire catalogue & quotation system",
@@ -63,8 +61,7 @@ const scope = { products: 75, portfolios: 10, revisions: 2 };
 
 /* ---------- 7. DERIVATION ---------- */
 const money = n => "R" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const pay      = payments.map(([when, share]) => ({ when, share, fee: total * share }));
-const payToday = payments.map(([when, share]) => ({ when, share, fee: todayPrice * share }));
+const pay = payments.map(([when, share]) => ({ when, share, fee: total * share }));
 
 /* ---------- 8. FILLS ---------- */
 const fills = {
@@ -76,7 +73,6 @@ const fills = {
   "valid-until":      proposalData.validUntil,
   "start-date":       proposalData.startDate,
   "launch-window":    proposalData.launchWindow,
-  "offer-date":       proposalData.offerDate,
   "company-name":     proposalData.companyName,
   "company-email":    proposalData.email,
   "company-site":     proposalData.website,
@@ -85,10 +81,6 @@ const fills = {
   "total":            money(total),
   "pay-1":            money(pay[0].fee),
   "pay-2":            money(pay[1].fee),
-  "today-price":      money(todayPrice),
-  "today-pay-1":      money(payToday[0].fee),
-  "today-pay-2":      money(payToday[1].fee),
-  "today-saving":     money(total - todayPrice),
   "retainer":         money(retainer),
   "scope-products":   String(scope.products),
   "scope-portfolios": String(scope.portfolios),
@@ -103,10 +95,9 @@ function fillText(){
   });
 }
 
-function costRow(name, fee, cls, desc){
+function costRow(name, fee, cls){
   return '<div class="cost-row ' + (cls || '') + '">' +
-    '<div class="cr-body"><div class="cr-name">' + name + '</div>' +
-    (desc ? '<div class="cr-desc">' + desc + '</div>' : '') + '</div>' +
+    '<div class="cr-body"><div class="cr-name">' + name + '</div></div>' +
     (fee ? '<div class="cr-figs"><span class="cr-fee">' + fee + '</span></div>' : '') +
     '</div>';
 }
@@ -116,11 +107,7 @@ const ledgers = {
   build:    () => build.map(n => costRow(n)).join("") + costRow("Total", money(total), "total"),
   monthly:  () => monthly.map(n => costRow(n)).join("") + costRow("Total per month", money(retainer), "total"),
   payments: () => pay.map(p => costRow(Math.round(p.share * 100) + "% · " + p.when, money(p.fee))).join("") +
-                  costRow("Total", money(total), "total") +
-                  costRow("Or pay the deposit today", money(todayPrice), "total",
-                          payToday.map(p => money(p.fee) + " " + p.when.toLowerCase()).join(" and ") +
-                          ", if the deposit is paid on " + proposalData.offerDate +
-                          ". Saves " + money(total - todayPrice) + "."),
+                  costRow("Total", money(total), "total"),
 };
 
 function renderLedgers(){
