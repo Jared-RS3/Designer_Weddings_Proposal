@@ -27,7 +27,8 @@ const proposalData = {
 /* ---------- 2. THE BUILD — once-off ---------- */
 /* Sales proposal: items are listed without individual prices; only the
    total is shown. */
-const total = 35000;
+const total   = 30000;   // standard price, split per the payment structure
+const upfront = 25000;   // price when paid in full on acceptance
 const build = [
   "Premium custom website",
   "Dry Hire catalogue & quotation system",
@@ -81,6 +82,8 @@ const fills = {
   "total":            money(total),
   "pay-1":            money(pay[0].fee),
   "pay-2":            money(pay[1].fee),
+  "upfront":          money(upfront),
+  "upfront-saving":   money(total - upfront),
   "retainer":         money(retainer),
   "scope-products":   String(scope.products),
   "scope-portfolios": String(scope.portfolios),
@@ -95,9 +98,10 @@ function fillText(){
   });
 }
 
-function costRow(name, fee, cls){
+function costRow(name, fee, cls, desc){
   return '<div class="cost-row ' + (cls || '') + '">' +
-    '<div class="cr-body"><div class="cr-name">' + name + '</div></div>' +
+    '<div class="cr-body"><div class="cr-name">' + name + '</div>' +
+    (desc ? '<div class="cr-desc">' + desc + '</div>' : '') + '</div>' +
     (fee ? '<div class="cr-figs"><span class="cr-fee">' + fee + '</span></div>' : '') +
     '</div>';
 }
@@ -107,7 +111,9 @@ const ledgers = {
   build:    () => build.map(n => costRow(n)).join("") + costRow("Total", money(total), "total"),
   monthly:  () => monthly.map(n => costRow(n)).join("") + costRow("Total per month", money(retainer), "total"),
   payments: () => pay.map(p => costRow(Math.round(p.share * 100) + "% · " + p.when, money(p.fee))).join("") +
-                  costRow("Total", money(total), "total"),
+                  costRow("Total", money(total), "total") +
+                  costRow("Or pay in full on acceptance", money(upfront), "total",
+                          "Save " + money(total - upfront) + " by paying the full amount upfront"),
 };
 
 function renderLedgers(){
